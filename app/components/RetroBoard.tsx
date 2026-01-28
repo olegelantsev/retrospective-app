@@ -16,9 +16,10 @@ interface RetroBoardProps {
     hidden: boolean;
     toggleHidden: () => void;
     isOrganizer: boolean;
+    currentUserId: string;
 }
 
-export default function RetroBoard({ tickets, addTicket, updateTicket, deleteTicket, hidden, toggleHidden, isOrganizer }: RetroBoardProps) {
+export default function RetroBoard({ tickets, addTicket, updateTicket, deleteTicket, hidden, toggleHidden, isOrganizer, currentUserId }: RetroBoardProps) {
     const [activeId, setActiveId] = useState<string | null>(null);
 
     const sensors = useSensors(
@@ -102,6 +103,7 @@ export default function RetroBoard({ tickets, addTicket, updateTicket, deleteTic
                             updateTicket={updateTicket}
                             deleteTicket={deleteTicket}
                             hidden={hidden}
+                            currentUserId={currentUserId}
                         />
                     ))}
                 </div>

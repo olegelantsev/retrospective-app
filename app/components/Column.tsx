@@ -15,9 +15,10 @@ interface ColumnProps {
     updateTicket: (t: Ticket) => void;
     deleteTicket: (id: string) => void;
     hidden: boolean;
+    currentUserId: string;
 }
 
-export default function Column({ id, title, tickets, addTicket, updateTicket, deleteTicket, hidden }: ColumnProps) {
+export default function Column({ id, title, tickets, addTicket, updateTicket, deleteTicket, hidden, currentUserId }: ColumnProps) {
     const { setNodeRef } = useDroppable({ id });
 
     const createTicket = () => {
@@ -26,7 +27,7 @@ export default function Column({ id, title, tickets, addTicket, updateTicket, de
             column: id as any,
             text: "",
             votes: 0,
-            owner_id: "me", // TODO: proper owner ID
+            owner_id: currentUserId,
         };
         addTicket(newTicket);
     };
@@ -47,6 +48,7 @@ export default function Column({ id, title, tickets, addTicket, updateTicket, de
                             updateTicket={updateTicket}
                             deleteTicket={deleteTicket}
                             hidden={hidden}
+                            currentUserId={currentUserId}
                         />
                     ))}
                 </SortableContext>

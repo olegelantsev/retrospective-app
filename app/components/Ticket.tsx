@@ -12,9 +12,10 @@ interface TicketProps {
     deleteTicket: (id: string) => void;
     hidden: boolean;
     isOverlay?: boolean;
+    currentUserId?: string;
 }
 
-export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden, isOverlay }: TicketProps) {
+export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden, isOverlay, currentUserId }: TicketProps) {
     const {
         attributes,
         listeners,
@@ -30,7 +31,8 @@ export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden,
         opacity: isDragging ? 0.4 : 1,
     };
 
-    const [isEditing, setIsEditing] = useState(ticket.text === "");
+    const isOwner = currentUserId && ticket.owner_id === currentUserId;
+    const [isEditing, setIsEditing] = useState(isOwner && ticket.text === "");
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
@@ -58,9 +60,8 @@ export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden,
         }
     }
 
-    // If hidden and not owner (we need owner check, skipped for MVP), blur text
-    // For MVP: if hidden, show blurred placeholder. User can always see their own edits in real app, but here simplistic.
-    const showContent = !hidden || isEditing;
+    // Determine opacity/blur
+    const shouldBlur = hidden && !isOwner;
 
     return (
         <div
@@ -89,12 +90,13 @@ export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden,
                     placeholder="Type your thought..."
                 />
             ) : (
-                <div onClick={() => setIsEditing(true)} className="min-h-[60px] cursor-text">
-                    {showContent ? (
-                        <p className="text-sm text-slate-200 whitespace-pre-wrap">{ticket.text || "Empty ticket..."}</p>
-                    ) : (
-                        <div className="h-full w-full blur-sm select-none text-transparent">Hidden content for spoiler</div>
-                    )}
+                <div onClick={() => isOwner && setIsEditing(true)} className={`min-h-[60px] ${isOwner ? 'cursor-text' : 'cursor-default'}`}>
+                    <p
+                        className={`text-sm text-slate-200 whitespace-pre-wrap transition-opacity ${shouldBlur ? 'select-none opacity-60' : ''}`}
+                        style={{ filter: shouldBlur ? 'blur(6px)' : 'none' }}
+                    >
+                        {ticket.text || "Empty ticket..."}
+                    </p>
                 </div>
             )}
 

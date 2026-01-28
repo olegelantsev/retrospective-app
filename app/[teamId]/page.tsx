@@ -230,6 +230,7 @@ export default function RetroPage({ params }: { params: Promise<{ teamId: string
                         sendMsg(newHidden ? "HIDE" : "UNHIDE", {});
                     }}
                     isOrganizer={isOrganizer}
+                    currentUserId={userId}
                 />
             </main>
         </div>

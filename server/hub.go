@@ -2,11 +2,39 @@ package main
 
 import (
 	"encoding/json"
+	"hash/crc32"
 	"log"
+	"math/rand"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/websocket"
 )
+
+func redactText(text string, ticketID string) string {
+	if text == "" {
+		return ""
+	}
+	// Deterministic redaction based on ticket ID and index
+	b := []byte(text)
+	chars := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+	for i, char := range b {
+		if char == ' ' || char == '\n' || char == '\t' {
+			continue
+		}
+		// Create a seed from ticketID and index
+		seed := int(crc32.ChecksumIEEE([]byte(ticketID + string(rune(i)))))
+		// Use the seed to pick a character
+		idx := seed % len(chars)
+		b[i] = chars[idx]
+	}
+	return string(b)
+}
+
+func init() {
+	rand.Seed(time.Now().UnixNano())
+}
 
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
@@ -73,8 +101,7 @@ func (h *Hub) Run() {
 			if hidden {
 				for i, t := range tickets {
 					if t.OwnerID != client.userID {
-						// Replace text with random length string or just hashed
-						tickets[i].Text = "HIDDEN_CONTENT"
+						tickets[i].Text = redactText(t.Text, t.ID)
 					}
 				}
 			}
@@ -109,7 +136,7 @@ func (h *Hub) Run() {
 					var t Ticket
 					json.Unmarshal(message.Payload, &t)
 					if t.OwnerID != client.userID {
-						t.Text = "HIDDEN_CONTENT"
+						t.Text = redactText(t.Text, t.ID)
 						redactedPayload, _ := json.Marshal(t)
 						validMsg = Message{
 							TeamID:  message.TeamID,
