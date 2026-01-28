@@ -1,65 +1,82 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function Home() {
+  const [teamName, setTeamName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const createTeam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!teamName.trim()) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/teams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: teamName }),
+      });
+
+      if (!res.ok) throw new Error("Failed to create team");
+
+      const team = await res.json();
+      if (team.organizer_token) {
+        localStorage.setItem(`retro_organizer_token_${team.id}`, team.organizer_token);
+      }
+      router.push(`/${team.id}`);
+    } catch (error) {
+      console.error(error);
+      alert("Error creating team. Is the backend running?");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex min-h-screen flex-col items-center justify-center p-8 sm:p-20 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 transition-opacity"></div>
+
+      <main className="flex flex-col items-center gap-8 max-w-2xl text-center z-10">
+        <div className="flex items-center gap-2 text-cyan-400 mb-4 animate-pulse">
+          <Sparkles size={24} />
+          <span className="text-sm uppercase tracking-widest font-semibold">Real-time Retrospectives</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <h1 className="text-5xl sm:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-600 pb-2">
+          Antigravity Retro
+        </h1>
+
+        <p className="text-lg text-slate-300 max-w-md">
+          Collaborate with your team in real-time. Uncover insights, vote on ideas, and wrap up with actionable items.
+        </p>
+
+        <form onSubmit={createTeam} className="w-full max-w-md mt-8 flex flex-col gap-4">
+          <input
+            type="text"
+            value={teamName}
+            onChange={(e) => setTeamName(e.target.value)}
+            placeholder="Enter Team Name..."
+            className="w-full p-4 rounded-xl glass text-lg placeholder:text-slate-500 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all"
+            autoFocus
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="group w-full p-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-lg hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            {loading ? "Creating..." : "Start Retrospective"}
+            {!loading && <ArrowRight className="group-hover:translate-x-1 transition-transform" />}
+          </button>
+        </form>
       </main>
+
+      <footer className="absolute bottom-8 text-sm text-slate-600 z-10">
+        Built with Go, Redis, and Next.js
+      </footer>
     </div>
   );
 }
