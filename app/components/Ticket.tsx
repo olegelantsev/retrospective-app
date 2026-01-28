@@ -62,6 +62,7 @@ export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden,
 
     // Determine opacity/blur
     const shouldBlur = hidden && !isOwner;
+    const canEdit = !hidden || isOwner;
 
     return (
         <div
@@ -90,10 +91,10 @@ export default function TicketCard({ ticket, updateTicket, deleteTicket, hidden,
                     placeholder="Type your thought..."
                 />
             ) : (
-                <div onClick={() => isOwner && setIsEditing(true)} className={`min-h-[60px] ${isOwner ? 'cursor-text' : 'cursor-default'}`}>
+                <div onClick={() => canEdit && setIsEditing(true)} className={`min-h-[60px] ${canEdit ? 'cursor-text' : 'cursor-default'}`}>
                     <p
-                        className={`text-sm text-slate-200 whitespace-pre-wrap transition-opacity ${shouldBlur ? 'select-none opacity-60' : ''}`}
-                        style={{ filter: shouldBlur ? 'blur(6px)' : 'none' }}
+                        className={`text-sm text-slate-200 whitespace-pre-wrap transition-opacity ${shouldBlur ? 'select-none opacity-50' : ''}`}
+                        style={{ filter: shouldBlur ? 'blur(12px)' : 'none' }}
                     >
                         {ticket.text || "Empty ticket..."}
                     </p>
